@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {describe,histogram,pearson} from '../src/statistics.js';
+const items=[0,1,2,3,4,100,null].map(value=>({value}));
+const d=describe(items);
+assert.equal(d.n,6);
+assert.equal(d.median,2.5);
+assert.equal(d.q1,1.25);
+assert.equal(d.q3,3.75);
+assert.deepEqual(d.outliers,[100]);
+assert.equal(histogram(items).reduce((s,b)=>s+b.items.length,0),6);
+assert.equal(histogram([{value:0},{value:0}])[0].items.length,2);
+assert.equal(describe([{value:null}]),null);
+assert.equal(pearson([{x:1,y:2},{x:2,y:4},{x:3,y:6}]),1);
+assert.equal(pearson([{x:1,y:6},{x:2,y:4},{x:3,y:2}]),-1);
+assert.equal(pearson([{x:1,y:1},{x:1,y:2},{x:1,y:3}]),null);
+assert.equal(pearson([{x:1,y:2}]),null);
+console.log('All statistical checks passed.');

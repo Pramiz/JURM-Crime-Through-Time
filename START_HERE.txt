@@ -1,0 +1,15 @@
+JURM - Crime Through Time
+=========================
+1. Extract ALL files from the ZIP.
+2. Open the extracted JURM folder.
+3. Double-click START_JURM.bat (requires Python 3).
+4. Your browser opens http://127.0.0.1:4173/ (or the next available port).
+5. Keep the black terminal window open while using the website.
+
+No npm installation is required for the prebuilt version.
+The underlying crime data is bundled with the project.
+
+To modify the React source, open the folder in VS Code and run:
+    npm install
+    npm run dev
+Open the exact Local URL shown in the terminal.

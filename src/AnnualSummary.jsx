@@ -1,0 +1,17 @@
+import React,{useMemo} from 'react';
+import {annualRows,downloadSummary} from './annual';
+const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:6});
+export default function AnnualSummary({year,region,countries,cats,who,updates,onPick,onScope,onYear}){
+ const rows=useMemo(()=>annualRows(countries,year,cats,who),[countries,year,cats,who]);
+ const any=countries.filter(c=>c.years[year]?.count!=null||Object.values(c.years[year]?.offences||{}).some(v=>v!=null)||who[c.code]?.[year]?.count!=null).length;
+ const full=countries.filter(c=>cats.every(k=>c.years[year]?.offences?.[k]!=null)).length;
+ const selectedUpdates=updates.filter(u=>u.year===year&&(region==='All regions'||countries.some(c=>c.code===u.code)));
+ const report={year,region,rows,totalCountries:countries.length,any,full,updates:selectedUpdates};
+ return <section className="section" id="annual-summary">
+  <div className="section-heading"><div><p className="eyebrow">ANNUAL BRIEFING / {year}</p><h2>Every year, a case study<span className="red">.</span></h2><p>All tracked activities, reporting coverage and the highest recorded country for each indicator.</p></div><div className="summary-actions"><label htmlFor="summary-year">Report year</label><select data-lenis-prevent id="summary-year" value={year} onChange={e=>onYear(+e.target.value)}>{Array.from({length:27},(_,i)=>2000+i).map(y=><option key={y}>{y}</option>)}</select><button className="button primary" onClick={()=>downloadSummary(report)}><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Extract PDF</button></div></div>
+  <div className="summary-overview panel"><div><p className="eyebrow">REPORTING FOOTPRINT · {region.toUpperCase()}</p><h3>{any}<small> / {countries.length}</small></h3><p>Countries or territories with at least one international activity or mortality count.</p></div><div><p className="eyebrow">COMPLETE OFFENCE SET</p><h3>{full}<small> / {countries.length}</small></h3><p>Comparable six-offence reporters</p></div><div className="summary-meter"><p className="eyebrow">AVAILABLE COVERAGE</p><div className="coverage"><i style={{width:any/Math.max(1,countries.length)*100+'%'}}/></div><strong>{(any/Math.max(1,countries.length)*100).toFixed(1)}%</strong><p>{countries.length-any} have no international counts</p></div></div>
+  <div className="summary-grid">{rows.map((r,i)=><article className="panel summary-card" key={r.key}><div className="summary-top"><span className="eyebrow">ACTIVITY {String(i+1).padStart(2,'0')}</span><span className="badge">{r.reporters}/{countries.length} reporting</span></div><h3>{r.label}</h3><strong>{fmt(r.total)}</strong><p>{r.total==null?'No international count available':r.unit+' reported across available countries'}</p><div className="coverage"><i style={{width:r.reporters/Math.max(countries.length,1)*100+'%'}}/></div><div className="summary-leader"><span>{r.leader?'Highest reported count':'No leader available'}</span>{r.leader&&<button className="summary-country" onClick={()=>{onScope(r.key);onPick(r.leader.c.code,true)}}>{r.leader.c.name} <b>{fmt(r.leader.value)} ↗</b></button>}</div></article>)}</div>
+  <p className="summary-caption">Category totals are based on available reporters, not global estimates. Homicide victims and WHO mortality are separate measures and are not added to offences.</p>
+
+ </section>
+}
